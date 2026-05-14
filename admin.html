@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحكم مـدى</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: sans-serif; padding: 15px; background: #f0f4f7; text-align: center; }
+        .card { background: white; padding: 10px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input { width: 70%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; text-align: center; }
+        button { width: 100%; padding: 15px; background: #127294; color: white; border: none; border-radius: 5px; font-size: 18px; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h3>تحديث أسعار مـدى</h3>
+    <div id="auth">
+        <input type="password" id="pass" placeholder="كلمة السر">
+        <button onclick="login()">دخول</button>
+    </div>
+    <div id="editor" style="display:none;">
+        <div id="inputs-container"></div>
+        <button onclick="saveData()">تحديث الشاشة الآن ✅</button>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDVpVK3RSvYDfIDtb-p2SQU", // المفتاح المحدث
+            databaseURL: "https://mada-20262026-default-rtdb.firebaseio.com",
+            projectId: "mada-20262026"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database().ref('live_prices');
+
+        const currs = [{id:'usd',n:'الدولار'},{id:'eur',n:'اليورو'},{id:'try',n:'التركي'},{id:'sar',n:'السعودي'},{id:'aed',n:'الإماراتي'},{id:'jod',n:'الأردني'}];
+
+        function login() {
+            if (document.getElementById('pass').value === "1234") {
+                document.getElementById('auth').style.display='none';
+                document.getElementById('editor').style.display='block';
+                const cont = document.getElementById('inputs-container');
+                currs.forEach(c => {
+                    cont.innerHTML += `<div class="card"><h4>${c.n}</h4>
+                    <input type="text" id="${c.id}_b" placeholder="شراء">
+                    <input type="text" id="${c.id}_s" placeholder="مبيع"></div>`;
+                });
+            } else { alert("كلمة السر خطأ!"); }
+        }
+
+        function saveData() {
+            let d = {};
+            currs.forEach(c => {
+                d[c.id] = { buy: document.getElementById(c.id+'_b').value || '0', sell: document.getElementById(c.id+'_s').value || '0' };
+            });
+            db.update(d).then(() => alert("تم التحديث بنجاح!"));
+        }
+    </script>
+</body>
+</html>
